@@ -2580,6 +2580,16 @@ textarea{resize:vertical;min-height:54px}
     <div><label class="lbl">Data evento / consegna</label><input id="specDate" type="date"></div>
     <div id="specExtraFields"></div>
     <div><label class="lbl">Note aggiuntive</label><textarea id="specNote" placeholder="Dettagli, preferenze, istruzioni..." style="min-height:60px"></textarea></div>
+    <div style="border-top:1px solid var(--bord);padding-top:10px;margin-top:2px">
+      <label class="lbl" style="display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" id="specReminderOn" onchange="document.getElementById('specReminderFields').style.display=this.checked?'grid':'none'" style="width:15px;height:15px;accent-color:var(--accent)">
+        🔔 Invia promemoria su Slack
+      </label>
+      <div id="specReminderFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <div><label class="lbl">Data promemoria</label><input id="specReminderDate" type="date"></div>
+        <div><label class="lbl">Ora</label><input id="specReminderTime" type="time" value="08:30"></div>
+      </div>
+    </div>
   </div>
   <button class="btn btn-g btn-full" style="margin-top:14px" onclick="addSpeciale()">✓ Salva</button>
 </div></div>
@@ -2946,7 +2956,8 @@ function go(r){
     var _lavDateEl=document.getElementById('lavDate'); if(_lavDateEl) _lavDateEl.textContent=td();
     renderRec(); renderStorico(); updateSlackDot(); startSupaSync(); startBackupTimer(); updateTabBadges();
     polling=setInterval(pollRec,2500);
-    saunaPolling=setInterval(()=>{checkSaunaNotifs();renderSauna();checkSpecialiNotifs();checkDiarioNotifs();checkCommissioniNotifs();checkMassaggiNotifs();checkSaunaOnReminder();},60000);
+    saunaPolling=setInterval(()=>{checkSaunaNotifs();renderSauna();checkSpecialiNotifs();checkDiarioNotifs();checkCommissioniNotifs();checkMassaggiNotifs();checkSaunaOnReminder();checkSpecReminders();},60000);
+    checkSpecReminders();
   } else if(r==='lav'){
     document.getElementById('sLav').classList.add('active');
     document.getElementById('lavDate2').textContent=fd();
@@ -3865,23 +3876,58 @@ function addSpeciale(){
   const note=document.getElementById('specNote').value.trim();
   const dettaglio=(document.getElementById('specDettaglio')||{value:''}).value.trim();
   if(!tipo||!room||!date){flash('Seleziona tipo, camera e data','var(--red)');return;}
+  // promemoria Slack
+  const reminderOn=document.getElementById('specReminderOn').checked;
+  const reminderDate=document.getElementById('specReminderDate').value;
+  const reminderTime=document.getElementById('specReminderTime').value||'08:30';
+  if(reminderOn&&!reminderDate){flash('Seleziona la data del promemoria','var(--red)');return;}
+  const reminder=reminderOn?{date:reminderDate,time:reminderTime,sent:false}:null;
   const s=st(); if(!s.speciali) s.speciali=[];
   s.speciali.push({
     id:Date.now(),tipo,room,guest,date,note,dettaglio,
-    status:'attivo',n4:false,n0:false,nF3:false,nF1:false
+    status:'attivo',n4:false,n0:false,nF3:false,nF1:false,reminder
   });
   sv(s); closeM('mSpecNew');
   ['specRoom','specGuest','specNote'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   document.getElementById('specTipo').value='';
   document.getElementById('specExtraFields').innerHTML='';
   document.getElementById('specDate').value='';
+  document.getElementById('specReminderOn').checked=false;
+  document.getElementById('specReminderDate').value='';
+  document.getElementById('specReminderTime').value='08:30';
+  document.getElementById('specReminderFields').style.display='none';
   const dl=new Date(date+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'long'});
   const label=SPEC_LABELS[tipo]||tipo;
-  flash(label+' salvato per camera '+room+' — '+dl,'var(--green)');
+  flash(label+' salvato per camera '+room+' — '+dl+(reminder?' | Promemoria '+reminder.date+' '+reminder.time:''),'var(--green)');
   const msg='🎂 Nuovo servizio: *'+label+'* — Camera *'+room+'*'+(guest?' ('+guest+')':'')
     +' — *'+dl+'*'+(dettaglio?' — '+dettaglio:'')+(note?' — '+note:'');
   sendSlackIfOn('n_speciali_new',msg);
+  // controlla subito se c'è un promemoria da inviare oggi
+  checkSpecReminders();
   renderSpeciali();
+}
+
+function checkSpecReminders(){
+  const s=st();
+  if(!s.speciali) return;
+  const now=new Date();
+  const todayStr=localToday();
+  const nowH=now.getHours(); const nowM=now.getMinutes();
+  let changed=false;
+  s.speciali.forEach(function(sp){
+    if(!sp.reminder||sp.reminder.sent) return;
+    if(sp.reminder.date!==todayStr) return;
+    const [rH,rM]=(sp.reminder.time||'08:30').split(':').map(Number);
+    if(nowH>rH||(nowH===rH&&nowM>=rM)){
+      const dl=new Date(sp.date+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'long'});
+      const label=SPEC_LABELS[sp.tipo]||sp.tipo;
+      const msg='🔔 *Promemoria servizio*: '+label+' — Camera *'+sp.room+'*'+(sp.guest?' ('+sp.guest+')':'')+' — *'+dl+'*'+(sp.dettaglio?' — '+sp.dettaglio:'')+(sp.note?' — '+sp.note:'');
+      sendSlackIfOn('n_speciali_new',msg);
+      sp.reminder.sent=true;
+      changed=true;
+    }
+  });
+  if(changed) sv(s);
 }
 
 function sTab(t,btn){
