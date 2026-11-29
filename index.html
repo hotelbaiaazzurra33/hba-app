@@ -9943,16 +9943,60 @@ async function renderMenuPage(){
     }
     row+='</div>';
     // Pulsanti azione
-    row+='<div style="display:flex;gap:6px;flex-shrink:0">';
+    row+='<div style="display:flex;gap:6px;flex-shrink:0;align-items:center">';
     if(hasFile){
       row+='<button class="btn" style="font-size:12px" onclick="event.stopPropagation();menuPageOpen(\''+cat.id+'\')">👁 Apri</button>';
       if(menuUrl){row+='<button class="btn btn-b" style="font-size:12px" onclick="event.stopPropagation();menuOpenQr(\''+cat.id+'\')">QR</button>';}
+    }
+    if(_sopIsAdmin){
+      row+='<label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--bord);background:var(--bg2);color:var(--text);white-space:nowrap" onclick="event.stopPropagation()">'
+        +'⬆ '+(hasFile?'Sostituisci':'Carica')
+        +'<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.html,.htm" style="display:none" onchange="menuUploadFile(this,\''+cat.id+'\')">'
+        +'</label>';
+      if(hasFile){
+        row+='<button class="btn" style="font-size:12px;color:var(--red);border-color:var(--red)" onclick="event.stopPropagation();menuDeleteFile(\''+cat.id+'\')">🗑</button>';
+      }
     }
     row+='</div>';
     row+='</div>';
     row+='</div>';
     return row;
   }).join('');
+}
+
+async function menuUploadFile(input, catId){
+  var file=input.files&&input.files[0]; if(!file) return;
+  if(file.size>50*1024*1024){flash('File troppo grande (max 50MB)','var(--red)');return;}
+  flash('⏳ Caricamento '+file.name+'…','var(--amber)');
+  var MSUPA_URL='https://nfyijmfoqcivgplvdnyc.supabase.co';
+  var MSUPA_KEY=typeof SUPA_KEY!=='undefined'?SUPA_KEY:'';
+  var safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  var storagePath=catId+'/'+Date.now()+'_'+safeName;
+  try{
+    var resp=await fetch(MSUPA_URL+'/storage/v1/object/menus/'+storagePath,{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+MSUPA_KEY,'apikey':MSUPA_KEY,'Content-Type':file.type||'application/octet-stream','x-upsert':'true'},
+      body:file
+    });
+    if(!resp.ok){var tt=await resp.text();throw new Error(resp.status+': '+tt.substring(0,100));}
+    var publicUrl=MSUPA_URL+'/storage/v1/object/public/menus/'+storagePath;
+    var supaMenus=await supaGetKey('menus')||{};
+    supaMenus[catId]={fileUrl:publicUrl,fileName:file.name,updatedAt:new Date().toISOString()};
+    await supaSetKey('menus',supaMenus);
+    flash('✓ Menu caricato','var(--green)');
+    renderMenuPage();
+  }catch(e){flash('Errore: '+e.message,'var(--red)');}
+  input.value='';
+}
+
+async function menuDeleteFile(catId){
+  if(!confirm('Rimuovere il menu?')) return;
+  var supaMenus=await supaGetKey('menus')||{};
+  delete supaMenus[catId];
+  await supaSetKey('menus',supaMenus);
+  var s=st(); if(s.menus){delete s.menus[catId];sv(s);}
+  flash('Menu rimosso','var(--muted)');
+  renderMenuPage();
 }
 
 async function menuPageOpen(catId){
