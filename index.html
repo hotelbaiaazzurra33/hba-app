@@ -517,7 +517,6 @@ textarea{resize:vertical;min-height:54px}
   <button class="tab" onclick="rTab('ev',this)"><span id="evTabLabel">EV</span></button>
   <button class="tab" onclick="rTab('email',this)">Email</button>
   <button class="tab" onclick="rTab('standard',this)">Standard</button>
-  <button class="tab" onclick="rTab('menu',this)">🍽 Menu</button>
   <button class="tab" onclick="rTab('qr',this)">📱 QR</button>
 </div>
 
@@ -541,7 +540,6 @@ textarea{resize:vertical;min-height:54px}
   <button class="nav-item" id="snav-standard" onclick="rTab('standard',this)">📋 Standard</button>
   <button class="nav-item" id="snav-fidelity" onclick="rTab('fidelity',this)">⭐ Fidelity</button>
   <button class="nav-item" id="snav-impost" onclick="rTab('impost',this)">⚙️ Impostazioni</button>
-  <button class="nav-item" id="snav-menu" onclick="rTab('menu',this)">🍽 Menu Ristorante</button>
   <button class="nav-item" id="snav-qr" onclick="rTab('qr',this)">📱 QR Code</button>
 </div>
 <div class="rec-content" id="recContent">
@@ -1092,25 +1090,6 @@ textarea{resize:vertical;min-height:54px}
 
 
 
-</div></div>
-
-<!-- ══ MENU RISTORANTE ══ -->
-<div id="tMenu" class="tc hidden"><div class="page">
-  <h1 class="page-title">🍽 Menu Ristorante</h1>
-  <p style="font-size:13px;color:var(--muted);margin-bottom:18px">Seleziona un menu per visualizzarlo o scaricarlo. Clicca <strong>QR</strong> per generare il codice da mostrare al cliente.</p>
-
-  <div id="menuPageList" style="display:flex;flex-direction:column;gap:10px"></div>
-
-  <!-- Modal anteprima inline -->
-  <div id="menuPreviewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:998;align-items:center;justify-content:center;padding:1rem">
-    <div style="background:var(--bg);border-radius:14px;width:100%;max-width:900px;height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.3)">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bord)">
-        <div id="menuPreviewTitle" style="font-size:15px;font-weight:600;color:var(--text)"></div>
-        <button onclick="closeMenuPreview()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:0 4px">✕</button>
-      </div>
-      <iframe id="menuPreviewFrame" src="" style="flex:1;border:none;width:100%;background:#fff"></iframe>
-    </div>
-  </div>
 </div></div>
 
 <!-- ══ QR CODE ══ -->
@@ -10025,7 +10004,7 @@ async function menuDeleteFile(catId){
 }
 
 function menuCopyLink(catId){
-  var inp=document.getElementById('menulink_'+catId);
+  var inp=document.getElementById('menulink_'+catId)||document.getElementById('qrmenulink_'+catId);
   var url=inp?inp.value:'';
   if(!url){flash('Nessun link disponibile','var(--amber)');return;}
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -10140,7 +10119,6 @@ function saveReviewUrl(id){
 /* ── Menu con allegato ── */
 async function _renderQrMenus(){
   var el=document.getElementById('qrMenuList'); if(!el) return;
-  // Menus da Supabase (con URL pubblici) + fallback localStorage
   var supaMenus=await supaGetKey('menus')||{};
   var s=st(); var localMenus=s.menus||{};
   var menus=Object.assign({},localMenus,supaMenus);
@@ -10149,26 +10127,40 @@ async function _renderQrMenus(){
     var hasFile=!!(d.fileUrl||d.fileData);
     var menuUrl=d.fileUrl||'';
     var fileName=d.fileName||'';
-    var row='<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg);border:1px solid var(--bord);border-radius:8px;flex-wrap:wrap">';
-    row+='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">'+cat.name+'</div>';
-    if(hasFile){
-      row+='<div style="font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📄 '+escHtml(fileName)+'</div>';
-      if(menuUrl){row+='<div style="font-size:10px;color:var(--accent);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🔗 '+escHtml(menuUrl)+'</div>';}
-    } else {
-      row+='<div style="font-size:11px;color:var(--muted);margin-top:2px">Nessun file allegato</div>';
-    }
+    var emojiMatch=(cat.name||'').match(/^(\p{Emoji_Presentation}|\p{Extended_Pictographic})\s*/u);
+    var catEmoji=emojiMatch?emojiMatch[0].trim():'🍽';
+    var catLabel=(cat.name||'').replace(/^(\p{Emoji_Presentation}|\p{Extended_Pictographic})\s*/u,'');
+
+    var row='<div style="background:var(--bg);border:1px solid var(--bord);border-radius:12px;display:flex;flex-direction:column;overflow:hidden">';
+    // Riga principale
+    row+='<div style="display:flex;align-items:center;gap:12px;padding:12px 14px">';
+    row+='<div style="width:42px;height:42px;background:var(--g100);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">'+catEmoji+'</div>';
+    row+='<div style="flex:1;min-width:0">';
+    row+='<div style="font-size:14px;font-weight:600">'+escHtml(catLabel)+'</div>';
+    row+=(hasFile?'<div style="font-size:11px;color:var(--green);margin-top:2px">✓ '+escHtml(fileName||'File caricato')+'</div>':'<div style="font-size:11px;color:var(--muted);margin-top:2px">Nessun menu caricato</div>');
     row+='</div>';
-    // Tasto allega
-    row+='<button class="btn" style="font-size:11px;white-space:nowrap" onclick="menuAttachClick(\''+cat.id+'\')">📎 Allega</button>';
-    row+='<input type="file" id="menuFile_'+cat.id+'" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*" style="display:none" onchange="menuFileSelected(\''+cat.id+'\',this)">';
+    row+='<div style="display:flex;gap:6px;flex-shrink:0;align-items:center">';
     if(hasFile){
-      row+='<button class="btn" style="font-size:11px" onclick="menuOpenPreview(\''+cat.id+'\')">👁 Vedi</button>';
-      row+='<button class="btn btn-r" style="font-size:11px;padding:5px 8px" onclick="menuDeleteFile(\''+cat.id+'\')">✕</button>';
+      row+='<button class="btn" style="font-size:11px" onclick="menuPageOpen('+JSON.stringify(cat.id)+')">👁 Apri</button>';
+      if(menuUrl) row+='<button class="btn btn-b" style="font-size:11px" onclick="menuOpenQr('+JSON.stringify(cat.id)+')">QR</button>';
     }
-    // Tasto QR attivo solo se c'è file
-    row+='<button class="btn btn-b" style="font-size:11px'+(hasFile?'':';opacity:.4')+'" '+(hasFile?'onclick="menuOpenQr(\''+cat.id+'\')"':'disabled')+'>QR</button>';
-    // Tasto copia link (solo se URL pubblico disponibile)
-    if(menuUrl){row+='<button class="btn" style="font-size:11px;white-space:nowrap" onclick="menuCopyLink(\''+menuUrl+'\')">🔗 Link</button>';}
+    if(_sopIsAdmin){
+      row+='<label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:4px 8px;border-radius:7px;border:1px solid var(--bord);background:var(--bg2);color:var(--text);white-space:nowrap">'
+        +'⬆ '+(hasFile?'Sostituisci':'Carica')
+        +'<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.html,.htm" style="display:none" onchange="menuUploadFile(this,'+JSON.stringify(cat.id)+')">'
+        +'</label>';
+      if(hasFile) row+='<button class="btn" style="font-size:11px;color:var(--red);border-color:var(--red)" onclick="menuDeleteFile('+JSON.stringify(cat.id)+')">🗑</button>';
+    }
+    row+='</div></div>';
+    // Riga link
+    if(hasFile && menuUrl){
+      row+='<div style="border-top:1px solid var(--bord);padding:7px 12px;display:flex;gap:8px;align-items:center;background:var(--bg2)">';
+      row+='<span style="font-size:11px;color:var(--muted);flex-shrink:0">🔗 Link:</span>';
+      row+='<input id="qrmenulink_'+cat.id+'" type="text" readonly value="'+escHtml(menuUrl)+'" style="flex:1;font-size:11px;padding:3px 7px;border:1px solid var(--bord);border-radius:5px;background:var(--bg);color:var(--muted);min-width:0" onclick="this.select()">';
+      row+='<button class="btn" style="font-size:11px;padding:3px 8px;white-space:nowrap" onclick="menuCopyLink('+JSON.stringify(cat.id)+')">📋 Copia</button>';
+      row+='<a href="'+escHtml(menuUrl)+'" target="_blank" class="btn" style="font-size:11px;padding:3px 8px;text-decoration:none;white-space:nowrap">↗</a>';
+      row+='</div>';
+    }
     row+='</div>';
     return row;
   }).join('');
