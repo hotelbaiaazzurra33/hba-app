@@ -9941,40 +9941,49 @@ async function renderMenuPage(){
     var menuUrl=d.fileUrl||'';
     var fileName=d.fileName||'';
 
-    var row='<div style="background:var(--bg);border:1px solid var(--bord);border-radius:12px;overflow:hidden">';
-    // Header categoria
-    row+='<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:'+(hasFile?'pointer':'default')+'" '+(hasFile?'onclick="menuPageOpen(\''+cat.id+'\')"':'')+' >';
-    // Estrai emoji e testo dal nome
     var emojiMatch=(cat.name||'').match(/^(\p{Emoji_Presentation}|\p{Extended_Pictographic})\s*/u);
     var catEmoji=emojiMatch?emojiMatch[0].trim():'🍽';
     var catLabel=(cat.name||'').replace(/^(\p{Emoji_Presentation}|\p{Extended_Pictographic})\s*/u,'');
-    // Icona grande
-    row+='<div style="width:48px;height:48px;background:var(--g100);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">'+catEmoji+'</div>';
+
+    var row='<div style="background:var(--bg);border:1px solid var(--bord);border-radius:12px;display:flex;flex-direction:column;gap:0;overflow:hidden">';
+
+    // ── Riga principale ──
+    row+='<div style="display:flex;align-items:center;gap:12px;padding:14px 16px">';
+    row+='<div style="width:46px;height:46px;background:var(--g100);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">'+catEmoji+'</div>';
     row+='<div style="flex:1;min-width:0">';
     row+='<div style="font-size:15px;font-weight:600;color:var(--text)">'+escHtml(catLabel)+'</div>';
     if(hasFile){
-      row+='<div style="font-size:11px;color:var(--green);margin-top:2px">✓ '+escHtml(fileName||'File allegato')+'</div>';
+      row+='<div style="font-size:11px;color:var(--green);margin-top:2px">✓ '+escHtml(fileName||'File caricato')+'</div>';
     } else {
       row+='<div style="font-size:11px;color:var(--muted);margin-top:2px">Nessun menu caricato</div>';
     }
     row+='</div>';
-    // Pulsanti azione
+    // Pulsanti destra
     row+='<div style="display:flex;gap:6px;flex-shrink:0;align-items:center">';
     if(hasFile){
-      row+='<button class="btn" style="font-size:12px" onclick="event.stopPropagation();menuPageOpen(\''+cat.id+'\')">👁 Apri</button>';
-      if(menuUrl){row+='<button class="btn btn-b" style="font-size:12px" onclick="event.stopPropagation();menuOpenQr(\''+cat.id+'\')">QR</button>';}
+      row+='<button class="btn" style="font-size:12px" onclick="menuPageOpen('+JSON.stringify(cat.id)+')">👁 Apri</button>';
+      if(menuUrl) row+='<button class="btn btn-b" style="font-size:12px" onclick="menuOpenQr('+JSON.stringify(cat.id)+')">QR</button>';
     }
     if(_sopIsAdmin){
-      row+='<label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--bord);background:var(--bg2);color:var(--text);white-space:nowrap" onclick="event.stopPropagation()">'
+      row+='<label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--bord);background:var(--bg2);color:var(--text);white-space:nowrap">'
         +'⬆ '+(hasFile?'Sostituisci':'Carica')
-        +'<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.html,.htm" style="display:none" onchange="menuUploadFile(this,\''+cat.id+'\')">'
+        +'<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.html,.htm" style="display:none" onchange="menuUploadFile(this,'+JSON.stringify(cat.id)+')">'
         +'</label>';
-      if(hasFile){
-        row+='<button class="btn" style="font-size:12px;color:var(--red);border-color:var(--red)" onclick="event.stopPropagation();menuDeleteFile(\''+cat.id+'\')">🗑</button>';
-      }
+      if(hasFile) row+='<button class="btn" style="font-size:12px;color:var(--red);border-color:var(--red)" onclick="menuDeleteFile('+JSON.stringify(cat.id)+')">🗑</button>';
     }
     row+='</div>';
     row+='</div>';
+
+    // ── Riga link (se ha file) ──
+    if(hasFile && menuUrl){
+      row+='<div style="border-top:1px solid var(--bord);padding:8px 14px;display:flex;gap:8px;align-items:center;background:var(--bg2)">';
+      row+='<span style="font-size:11px;color:var(--muted);flex-shrink:0">🔗 Link:</span>';
+      row+='<input id="menulink_'+cat.id+'" type="text" readonly value="'+escHtml(menuUrl)+'" style="flex:1;font-size:11px;padding:4px 8px;border:1px solid var(--bord);border-radius:6px;background:var(--bg);color:var(--muted);min-width:0" onclick="this.select()">';
+      row+='<button class="btn" style="font-size:11px;padding:4px 10px;white-space:nowrap" onclick="menuCopyLink('+JSON.stringify(cat.id)+')">📋 Copia</button>';
+      row+='<a href="'+escHtml(menuUrl)+'" target="_blank" class="btn" style="font-size:11px;padding:4px 10px;text-decoration:none;white-space:nowrap">↗ Apri</a>';
+      row+='</div>';
+    }
+
     row+='</div>';
     return row;
   }).join('');
@@ -10013,6 +10022,17 @@ async function menuDeleteFile(catId){
   var s=st(); if(s.menus){delete s.menus[catId];sv(s);}
   flash('Menu rimosso','var(--muted)');
   renderMenuPage();
+}
+
+function menuCopyLink(catId){
+  var inp=document.getElementById('menulink_'+catId);
+  var url=inp?inp.value:'';
+  if(!url){flash('Nessun link disponibile','var(--amber)');return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){flash('✓ Link copiato','var(--green)');}).catch(function(){inp.select();document.execCommand('copy');flash('✓ Link copiato','var(--green)');});
+  } else {
+    inp.select();document.execCommand('copy');flash('✓ Link copiato','var(--green)');
+  }
 }
 
 async function menuPageOpen(catId){
