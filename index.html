@@ -10104,23 +10104,18 @@ async function _renderQrMenus(){
     var catEmoji=emojiMatch?emojiMatch[0].trim():'🍽';
     var catLabel=(cat.name||'').replace(/^(\p{Emoji_Presentation}|\p{Extended_Pictographic})\s*/u,'');
 
-    var row='<div style="background:var(--bg);border:1px solid var(--bord);border-radius:12px;display:flex;flex-direction:column;overflow:hidden">';
-    // Riga principale
-    row+='<div style="display:flex;align-items:center;gap:12px;padding:12px 14px">';
-    row+='<div style="width:42px;height:42px;background:var(--g100);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">'+catEmoji+'</div>';
-    row+='<div style="flex:1;min-width:0">';
-    row+='<div style="font-size:14px;font-weight:600">'+escHtml(catLabel)+'</div>';
-    var statusTxt=d.customUrl?(fileName?'✓ '+escHtml(fileName):'✓ Link salvato'):(fileName?'✓ '+escHtml(fileName):'Nessun menu caricato');
-    var statusColor=hasFile?'var(--green)':'var(--muted)';
-    row+='<div style="font-size:11px;color:'+statusColor+';margin-top:2px">'+statusTxt+'</div>';
-    row+='</div>';
-    row+='<div style="display:flex;gap:6px;flex-shrink:0;align-items:center">';
+    // Card identica a recensioni
+    var menuLinkVal=d.customUrl||menuUrl||'';
+    var row='<div style="background:var(--bg);border:1px solid var(--bord);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">';
+    // Riga top: nome + Vedi + QR [+ Carica admin]
+    row+='<div style="display:flex;align-items:center;gap:8px">';
+    row+='<div style="flex:1;font-size:13px;font-weight:500">'+catEmoji+' '+escHtml(catLabel)+'</div>';
     if(menuUrl){
-      row+='<button class="btn" style="font-size:11px" onclick="menuPageOpen('+JSON.stringify(cat.id)+')">👁 Apri</button>';
+      row+='<button class="btn" style="font-size:11px" onclick="menuPageOpen('+JSON.stringify(cat.id)+')">👁 Vedi</button>';
       row+='<button class="btn btn-b" style="font-size:11px" onclick="menuOpenQr('+JSON.stringify(cat.id)+')">QR</button>';
     } else {
-      row+='<button class="btn" style="font-size:11px;opacity:.4;cursor:default" disabled>👁 Apri</button>';
-      row+='<button class="btn btn-b" style="font-size:11px;opacity:.4;cursor:default" disabled>QR</button>';
+      row+='<button class="btn" style="font-size:11px;opacity:.4" disabled>👁 Vedi</button>';
+      row+='<button class="btn btn-b" style="font-size:11px;opacity:.4" disabled>QR</button>';
     }
     if(_sopIsAdmin){
       row+='<label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:4px 8px;border-radius:7px;border:1px solid var(--bord);background:var(--bg2);color:var(--text);white-space:nowrap">'
@@ -10129,13 +10124,11 @@ async function _renderQrMenus(){
         +'</label>';
       if(hasFile) row+='<button class="btn" style="font-size:11px;color:var(--red);border-color:var(--red)" onclick="menuDeleteFile('+JSON.stringify(cat.id)+')">🗑</button>';
     }
-    row+='</div></div>';
-    // Riga URL — sempre visibile (come recensioni)
-    var menuLinkVal=d.customUrl||menuUrl||'';
-    row+='<div style="border-top:1px solid var(--bord);padding:7px 12px;display:flex;gap:6px;align-items:center;background:var(--bg2)">';
-    row+='<input id="qrmenulink_'+cat.id+'" type="url" value="'+escHtml(menuLinkVal)+'" placeholder="https://..." style="flex:1;font-size:11px;padding:4px 8px;border:1px solid var(--bord);border-radius:6px;background:var(--bg);color:var(--text);min-width:0">';
+    row+='</div>';
+    // Riga bottom: input URL + Salva (identica recensioni)
+    row+='<div style="display:flex;gap:6px;align-items:center">';
+    row+='<input id="qrmenulink_'+cat.id+'" type="url" value="'+escHtml(menuLinkVal)+'" placeholder="https://..." style="flex:1;font-size:11px;padding:4px 8px;border:1px solid var(--bord);border-radius:6px;background:var(--bg2);color:var(--text)">';
     row+='<button class="btn" style="font-size:11px;padding:4px 8px;background:var(--accent);color:#fff" onclick="saveMenuUrl('+JSON.stringify(cat.id)+')">Salva</button>';
-    if(menuLinkVal) row+='<a href="'+escHtml(menuLinkVal)+'" target="_blank" class="btn" style="font-size:11px;padding:4px 8px;text-decoration:none;white-space:nowrap">↗</a>';
     row+='</div>';
     row+='</div>';
     return row;
