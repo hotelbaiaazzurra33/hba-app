@@ -1108,7 +1108,17 @@ textarea{resize:vertical;min-height:54px}
   <div class="card" style="margin-bottom:12px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
       <div class="sec-hd" style="margin-top:0;margin-bottom:0">Menu</div>
-      <button class="btn btn-b" style="font-size:11px" onclick="openMenuSelectorQr()">📱 QR Pagina Menu</button>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn" style="font-size:11px" onclick="(function(){var base=location.href.split('#')[0];window.open(base+'#menuSel','_blank');})()">👁 Vedi</button>
+        <button class="btn btn-b" style="font-size:11px" onclick="openMenuSelectorQr()">📱 QR Pagina Menu</button>
+      </div>
+    </div>
+    <div id="menuSelLinkRow" style="margin-bottom:10px">
+      <div style="font-size:10px;color:var(--muted);margin-bottom:3px">Link pagina menu (condivisibile):</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input id="menuSelLinkInput" type="text" readonly style="flex:1;font-size:10px;padding:3px 7px;border:1px solid var(--bord);border-radius:5px;background:var(--bg2);color:var(--muted)" onclick="this.select()" value="">
+        <button class="btn" style="font-size:10px;padding:3px 8px" onclick="navigator.clipboard.writeText(document.getElementById('menuSelLinkInput').value).then(function(){flash('Link copiato','var(--green)');})">📋</button>
+      </div>
     </div>
     <p style="font-size:11px;color:var(--muted);margin-bottom:10px">Incolla il link di ogni menu o carica un PDF. Il QR "Pagina Menu" porta il cliente alla selezione.</p>
     <div id="qrMenuList" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -9611,7 +9621,7 @@ function renderTodos(){
 // ══════════════════════════════════════
 // STANDARD / SOP
 // ══════════════════════════════════════
-var SOP_PWD='Gardesana33';
+var SOP_PWD='baiaazzurra';
 var _sopLoggedIn=true; // login rimosso — l'app richiede già autenticazione
 var _sopIsAdmin=false;
 var _sopScreenDocs=[];
@@ -9975,6 +9985,9 @@ function renderQr(){
   _renderQrReviews();
   _renderQrMenus();
   renderQrCustomList();
+  /* Popola link pagina menu */
+  var inp=document.getElementById('menuSelLinkInput');
+  if(inp){ var base=location.href.split('#')[0]; inp.value=base+'#menuSel'; }
 }
 
 /* ── Recensioni ── */
