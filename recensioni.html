@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lascia una Recensione — Hotel Baia Azzurra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --accent: #1a6b4a;
+    --accent2: #c8973a;
+    --bord: #e5e0d8;
+    --shadow: 0 2px 20px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(160deg, #0d4a30 0%, #1a6b4a 60%, #2a8a60 100%);
+    padding: 48px 24px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-logo {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.65);
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 30px;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .hero p {
+    font-size: 15px;
+    color: rgba(255,255,255,.75);
+    line-height: 1.6;
+    max-width: 320px;
+    margin: 0 auto 20px;
+  }
+  .stars {
+    font-size: 26px;
+    letter-spacing: 4px;
+    margin-bottom: 0;
+  }
+
+  /* Content */
+  .content {
+    padding: 28px 20px 48px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* Platform cards */
+  .platform-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--card);
+    border: 1.5px solid var(--bord);
+    border-radius: 16px;
+    padding: 18px 20px;
+    text-decoration: none;
+    color: var(--text);
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    transition: transform .15s, box-shadow .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .platform-card:active { transform: scale(.98); box-shadow: none; }
+
+  .platform-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .icon-google { background: #f1f3f4; }
+  .icon-tripadvisor { background: #fff0f0; }
+  .icon-booking { background: #f0f4ff; }
+
+  .platform-info { flex: 1; }
+  .platform-name {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .platform-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .platform-arrow {
+    font-size: 20px;
+    color: var(--muted);
+  }
+
+  /* Featured */
+  .platform-card.featured {
+    background: linear-gradient(135deg, #fff9ed 0%, #fff 100%);
+    border-color: var(--accent2);
+  }
+  .platform-card.featured .platform-name { color: #8b6520; }
+
+  /* Quote */
+  .quote-box {
+    background: var(--card);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 18px;
+    margin: 28px 0 24px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 0 20px 32px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer strong { color: var(--text); }
+
+  /* Loading */
+  .loading { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-logo">Hotel Baia Azzurra · Torbole sul Garda</div>
+  <div class="stars">⭐⭐⭐⭐⭐</div>
+  <h1>La tua opinione conta</h1>
+  <p>Hai soggiornato da noi? Lascia una recensione — ci aiuta moltissimo e regala visibilità al nostro lavoro.</p>
+</div>
+
+<div class="content">
+  <div class="section-label">Scegli la piattaforma</div>
+  <div id="platformList"><div class="loading">⏳ Caricamento…</div></div>
+
+  <div class="quote-box">
+    "Ogni parola che scrivi dà voce a chi ha lavorato per rendere il tuo soggiorno speciale. Grazie di cuore."
+  </div>
+</div>
+
+<div class="footer">
+  <strong>Hotel Baia Azzurra</strong> · Via Benaco 24, Torbole sul Garda<br>
+  <a href="https://hotelbaiaazzurra.com" style="color:var(--accent);text-decoration:none">hotelbaiaazzurra.com</a>
+</div>
+
+<script>
+const SUPA_URL = 'https://nfyijmfoqcivgplvdnyc.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5meWlqbWZvcWNpdmdwbHZkbnljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5MjIzMjUsImV4cCI6MjA5NDQ5ODMyNX0.Io4L1eiEutg3Jmjn7ZJDUjf_i6w6yakHIK1nX5CcKH0';
+
+const DEFAULTS = [
+  { id: 'recensioni', name: 'Pagina Recensioni Google', icon: '⭐', cls: 'icon-google featured', sub: 'La più utile — clicca qui per iniziare', featured: true, defaultUrl: 'https://g.page/r/CQ_cX86MJMwTEAE/review' },
+  { id: 'google',     name: 'Google Maps',              icon: '🔍', cls: 'icon-google',          sub: 'Cerca Hotel Baia Azzurra su Google', defaultUrl: 'https://g.page/r/CQ_cX86MJMwTEAE/review' },
+  { id: 'tripadvisor',name: 'TripAdvisor',              icon: '🦉', cls: 'icon-tripadvisor',     sub: 'Recensisci su TripAdvisor', defaultUrl: 'https://www.tripadvisor.it/UserReviewEdit-g194935-d1770075-Hotel_Baia_Azzurra-Torbole_Nago_Torbole_Province_of_Trento_Trentino_Alto_Adige.html' },
+];
+
+async function loadUrls() {
+  try {
+    const r = await fetch(SUPA_URL + '/rest/v1/hba_state?key=eq.qrReviewUrls&select=value', {
+      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
+    });
+    const data = await r.json();
+    return (data && data[0] && data[0].value) ? data[0].value : {};
+  } catch(e) { return {}; }
+}
+
+function render(saved) {
+  const list = document.getElementById('platformList');
+  list.innerHTML = DEFAULTS.map(p => {
+    const url = saved[p.id] || p.defaultUrl;
+    if (!url) return '';
+    return `<a href="${url}" target="_blank" class="platform-card${p.featured ? ' featured' : ''}">
+      <div class="platform-icon ${p.cls}">${p.icon}</div>
+      <div class="platform-info">
+        <div class="platform-name">${p.name}</div>
+        <div class="platform-sub">${p.sub}</div>
+      </div>
+      <div class="platform-arrow">›</div>
+    </a>`;
+  }).join('');
+}
+
+loadUrls().then(render);
+</script>
+</body>
+</html>

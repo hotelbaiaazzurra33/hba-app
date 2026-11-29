@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menù — Ristorante L'Onda · Baia Azzurra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f9f6f1;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --accent: #7a3f1a;
+    --accent2: #c8973a;
+    --bord: #e8e0d4;
+    --shadow: 0 2px 20px rgba(0,0,0,.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(160deg, #3d1a06 0%, #7a3f1a 55%, #a05a2c 100%);
+    padding: 50px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '🍽';
+    position: absolute;
+    bottom: -20px;
+    right: -10px;
+    font-size: 120px;
+    opacity: .06;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .hero-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.55);
+    margin-bottom: 14px;
+  }
+  .hero-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--accent2);
+    margin-bottom: 6px;
+    letter-spacing: .05em;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 32px;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    font-size: 14px;
+    color: rgba(255,255,255,.65);
+    max-width: 300px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Content */
+  .content {
+    padding: 28px 20px 60px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* Menu cards */
+  .menu-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: var(--card);
+    border: 1.5px solid var(--bord);
+    border-radius: 18px;
+    padding: 20px 20px;
+    text-decoration: none;
+    color: var(--text);
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    transition: transform .15s, box-shadow .15s;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .menu-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+  }
+  .menu-card.cena::before   { background: linear-gradient(180deg, #1a1a3a, #3a3a7a); }
+  .menu-card.pranzo::before { background: linear-gradient(180deg, #c8973a, #e8b84a); }
+  .menu-card.bar::before    { background: linear-gradient(180deg, #1a6b4a, #2a9a6a); }
+  .menu-card.vini::before   { background: linear-gradient(180deg, #7a1a3a, #b02a5a); }
+
+  .menu-card:active { transform: scale(.98); box-shadow: none; }
+
+  .menu-emoji {
+    font-size: 36px;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .menu-info { flex: 1; }
+  .menu-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .menu-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .menu-arrow {
+    font-size: 22px;
+    color: var(--bord);
+    flex-shrink: 0;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* Loading */
+  .loading { text-align: center; padding: 60px 20px; color: var(--muted); font-size: 15px; }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--bord);
+    margin: 24px 0;
+  }
+
+  /* Info box */
+  .info-box {
+    background: #fff8ee;
+    border: 1px solid #e8c97a;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #7a5a1a;
+    line-height: 1.6;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .info-box .info-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 0 20px 36px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .footer strong { color: var(--text); font-size: 13px; }
+  .footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Hotel Baia Azzurra · Torbole sul Garda</div>
+  <div class="hero-name">Ristorante L'Onda</div>
+  <h1>I nostri Menù</h1>
+  <p>Scorri i menù disponibili e tocca per aprirli</p>
+</div>
+
+<div class="content">
+  <div class="section-label">Seleziona il menù</div>
+  <div id="menuList"><div class="loading">⏳ Caricamento…</div></div>
+
+  <div class="divider"></div>
+  <div class="info-box">
+    <div class="info-icon">ℹ️</div>
+    <div>I menù possono variare in base alla stagionalità e alla disponibilità. Per informazioni scrivici o chiedi al personale di sala.</div>
+  </div>
+</div>
+
+<div class="footer">
+  <strong>Ristorante L'Onda</strong><br>
+  Hotel Baia Azzurra · Via Benaco 24, Torbole sul Garda<br>
+  <a href="tel:+390464505522">+39 0464 505522</a> · <a href="https://hotelbaiaazzurra.com">hotelbaiaazzurra.com</a>
+</div>
+
+<script>
+const SUPA_URL = 'https://nfyijmfoqcivgplvdnyc.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5meWlqbWZvcWNpdmdwbHZkbnljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5MjIzMjUsImV4cCI6MjA5NDQ5ODMyNX0.Io4L1eiEutg3Jmjn7ZJDUjf_i6w6yakHIK1nX5CcKH0';
+
+const MENU_CATS = [
+  { id: 'cena',   cls: 'cena',   emoji: '🌙', name: 'Menù Cena',   sub: 'Cucina serale di L\'Onda' },
+  { id: 'pranzo', cls: 'pranzo', emoji: '☀️', name: 'Menù Pranzo', sub: 'Pranzo e mezzogiorno' },
+  { id: 'bar',    cls: 'bar',    emoji: '🍹', name: 'Menù Bar',    sub: 'Cocktail, aperitivi e snack' },
+  { id: 'vini',   cls: 'vini',   emoji: '🍷', name: 'Lista Vini',  sub: 'La nostra selezione di vini' },
+];
+
+async function loadMenus() {
+  try {
+    const r = await fetch(SUPA_URL + '/rest/v1/hba_state?key=eq.menus&select=value', {
+      headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
+    });
+    const data = await r.json();
+    return (data && data[0] && data[0].value) ? data[0].value : {};
+  } catch(e) { return {}; }
+}
+
+function render(menus) {
+  const list = document.getElementById('menuList');
+  const avail = MENU_CATS.filter(c => {
+    const d = menus[c.id] || {};
+    return !!(d.customUrl || d.fileUrl);
+  });
+
+  if (!avail.length) {
+    list.innerHTML = `<div class="empty">
+      <div class="empty-icon">🍽️</div>
+      <p>I menù saranno disponibili a breve.<br>Chiedi al personale di sala!</p>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = avail.map(c => {
+    const d = menus[c.id] || {};
+    const url = d.customUrl || d.fileUrl;
+    return `<a href="${url}" target="_blank" class="menu-card ${c.cls}">
+      <div class="menu-emoji">${c.emoji}</div>
+      <div class="menu-info">
+        <div class="menu-title">${c.name}</div>
+        <div class="menu-sub">${c.sub}</div>
+      </div>
+      <div class="menu-arrow">›</div>
+    </a>`;
+  }).join('');
+}
+
+loadMenus().then(render);
+</script>
+</body>
+</html>
