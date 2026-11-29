@@ -1104,8 +1104,11 @@ textarea{resize:vertical;min-height:54px}
 
   <!-- Menu ristorante -->
   <div class="card" style="margin-bottom:12px">
-    <div class="sec-hd" style="margin-top:0">Menu</div>
-    <p style="font-size:11px;color:var(--muted);margin-bottom:10px">Per ogni menu allega un PDF o JPEG — il file viene salvato nell'app. Il QR apre direttamente il file sul telefono del cliente.</p>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div class="sec-hd" style="margin-top:0;margin-bottom:0">Menu</div>
+      <button class="btn btn-b" style="font-size:11px" onclick="openMenuSelectorQr()">📱 QR Pagina Menu</button>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:10px">Incolla il link di ogni menu o carica un PDF. Il QR "Pagina Menu" porta il cliente alla selezione.</p>
     <div id="qrMenuList" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
 
@@ -1296,6 +1299,18 @@ textarea{resize:vertical;min-height:54px}
 
   </div><!-- end stdSections -->
 
+</div>
+</div>
+
+<!-- ══ MENU SELETTORE (pagina pubblica) ══ -->
+<div id="tMenuSel" class="tc hidden">
+<div class="page" style="max-width:480px;margin:0 auto">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+    <button class="btn" onclick="history.back()" style="font-size:13px;padding:5px 10px">←</button>
+    <h1 style="font-size:18px;font-weight:700;flex:1">🍽 Menù Ristorante</h1>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Seleziona il menù che vuoi consultare.</p>
+  <div id="menuSelList" style="display:flex;flex-direction:column;gap:10px"></div>
 </div>
 </div>
 
@@ -2987,6 +3002,7 @@ function rTab(t,btn){
   if(t==='standard') initStandard();
   if(t==='menu') renderMenuPage();
   if(t==='qr') renderQr();
+  if(t==='menuSel') renderMenuSel();
 }
 // ══ RECEPTION CAMERE ══ (gestita da Slope PMS + app pulizie dedicata)
 function renderRec(){} // stub — tab Camere rimosso
@@ -9878,7 +9894,7 @@ async function menuUploadFile(input, catId){
     supaMenus[catId]={fileUrl:publicUrl,fileName:file.name,updatedAt:new Date().toISOString()};
     await supaSetKey('menus',supaMenus);
     flash('✓ Menu caricato','var(--green)');
-    renderMenuPage();
+    _renderQrMenus();
   }catch(e){flash('Errore: '+e.message,'var(--red)');}
   input.value='';
 }
@@ -10017,6 +10033,62 @@ async function saveMenuUrl(catId){
   _renderQrMenus();
 }
 
+/* ── Pagina selettore menu pubblico ── */
+async function renderMenuSel(){
+  var el=document.getElementById('menuSelList'); if(!el) return;
+  el.innerHTML='<p style="color:var(--muted);font-size:13px">⏳ Caricamento…</p>';
+  var supaMenus=await supaGetKey('menus')||{};
+  var s=st(); var localMenus=s.menus||{};
+  var menus=Object.assign({},localMenus,supaMenus);
+  var avail=MENU_CATS.filter(function(cat){
+    var d=menus[cat.id]||{};
+    return !!(d.customUrl||d.fileUrl||d.fileData);
+  });
+  if(!avail.length){
+    el.innerHTML='<div style="text-align:center;padding:40px;color:var(--muted)"><div style="font-size:48px;margin-bottom:12px">🍽</div><p>Nessun menù disponibile al momento.</p></div>';
+    return;
+  }
+  el.innerHTML=avail.map(function(cat){
+    var d=menus[cat.id]||{};
+    var url=d.customUrl||d.fileUrl||'';
+    var emojiMatch=(cat.name||'').match(/^(\p{Emoji_Presentation}|\p{Extended_Pictographic})\s*/u);
+    var catEmoji=emojiMatch?emojiMatch[0].trim():'🍽';
+    var catLabel=(cat.name||'').replace(/^(\p{Emoji_Presentation}|\p{Extended_Pictographic})\s*/u,'');
+    return '<a href="'+escHtml(url)+'" target="_blank" style="text-decoration:none;display:block">'
+      +'<div style="background:var(--bg);border:1px solid var(--bord);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:box-shadow .15s" '
+      +'onmouseover="this.style.boxShadow=\'0 4px 20px rgba(0,0,0,.12)\'" onmouseout="this.style.boxShadow=\'\'">'
+      +'<div style="width:52px;height:52px;background:var(--g100);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0">'+catEmoji+'</div>'
+      +'<div style="flex:1"><div style="font-size:16px;font-weight:600;color:var(--text)">'+escHtml(catLabel)+'</div>'
+      +'<div style="font-size:12px;color:var(--muted);margin-top:3px">Tocca per aprire →</div></div>'
+      +'</div></a>';
+  }).join('');
+}
+
+function openMenuSelectorQr(){
+  /* URL della pagina interna menuSel — usiamo l'URL corrente con hash */
+  var base=location.href.split('#')[0];
+  var selUrl=base+'#menuSel';
+  openQrModal('Menù Ristorante', selUrl);
+}
+
+/* Override go() per gestire menuSel */
+var _go_orig=typeof go==='function'?go:null;
+function goMenuSel(){
+  /* Mostra tMenuSel, nasconde tutte le altre tc */
+  document.querySelectorAll('.tc').forEach(function(el){el.classList.add('hidden');});
+  var el=document.getElementById('tMenuSel'); if(el) el.classList.remove('hidden');
+  renderMenuSel();
+}
+
+/* Gestione hash #menuSel per URL condivisibile */
+(function(){
+  function checkHash(){
+    if(location.hash==='#menuSel') goMenuSel();
+  }
+  window.addEventListener('hashchange', checkHash);
+  window.addEventListener('load', checkHash);
+})();
+
 /* ── Menu con allegato ── */
 async function _renderQrMenus(){
   var el=document.getElementById('qrMenuList'); if(!el) return;
@@ -10046,6 +10118,9 @@ async function _renderQrMenus(){
     if(menuUrl){
       row+='<button class="btn" style="font-size:11px" onclick="menuPageOpen('+JSON.stringify(cat.id)+')">👁 Apri</button>';
       row+='<button class="btn btn-b" style="font-size:11px" onclick="menuOpenQr('+JSON.stringify(cat.id)+')">QR</button>';
+    } else {
+      row+='<button class="btn" style="font-size:11px;opacity:.4;cursor:default" disabled>👁 Apri</button>';
+      row+='<button class="btn btn-b" style="font-size:11px;opacity:.4;cursor:default" disabled>QR</button>';
     }
     if(_sopIsAdmin){
       row+='<label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:4px 8px;border-radius:7px;border:1px solid var(--bord);background:var(--bg2);color:var(--text);white-space:nowrap">'
