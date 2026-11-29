@@ -613,22 +613,8 @@ textarea{resize:vertical;min-height:54px}
 <!-- CAMERE -->
 <!-- DIARIO -->
 <div id="tDiario" class="tc hidden"><div class="page">
-  <!-- TO-DO SECTION -->
-  <div class="card" style="margin-bottom:12px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-      <h2 style="font-size:15px;font-weight:600">✅ To-Do</h2>
-      <span id="todoCountBadge" style="display:none;background:var(--red);color:#fff;border-radius:12px;padding:2px 9px;font-size:11px;font-weight:600"></span>
-    </div>
-    <div style="display:grid;gap:8px;margin-bottom:12px">
-      <div><label class="lbl">Il tuo nome</label><input id="todoAutore" type="text" placeholder="Es: Marco, Chiara..."></div>
-      <div><label class="lbl">Da fare</label><input id="todoTesto" type="text" placeholder="Es: Chiamare ospite camera 304..." onkeydown="if(event.key==='Enter')addTodo()"></div>
-      <button class="btn btn-g btn-full" onclick="addTodo()">➕ Aggiungi to-do</button>
-    </div>
-    <div id="todoList"></div>
-  </div>
-
   <!-- DIARIO SECTION -->
-  <div class="card">
+  <div class="card" style="margin-bottom:12px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;flex-wrap:wrap;gap:8px">
       <h2 style="font-size:15px;font-weight:600">📓 Diario di reception</h2>
     </div>
@@ -648,6 +634,20 @@ textarea{resize:vertical;min-height:54px}
       </div>
     </div>
     <div id="diarioList"></div>
+  </div>
+
+  <!-- TO-DO SECTION -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <h2 style="font-size:15px;font-weight:600">✅ To-Do</h2>
+      <span id="todoCountBadge" style="display:none;background:var(--red);color:#fff;border-radius:12px;padding:2px 9px;font-size:11px;font-weight:600"></span>
+    </div>
+    <div style="display:grid;gap:8px;margin-bottom:12px">
+      <div><label class="lbl">Il tuo nome</label><input id="todoAutore" type="text" placeholder="Es: Marco, Chiara..."></div>
+      <div><label class="lbl">Da fare</label><input id="todoTesto" type="text" placeholder="Es: Chiamare ospite camera 304..." onkeydown="if(event.key==='Enter')addTodo()"></div>
+      <button class="btn btn-g btn-full" onclick="addTodo()">➕ Aggiungi to-do</button>
+    </div>
+    <div id="todoList"></div>
   </div>
 </div></div>
 
