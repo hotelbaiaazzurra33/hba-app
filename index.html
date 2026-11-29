@@ -407,6 +407,7 @@ textarea{resize:vertical;min-height:54px}
         <option value="rec">🏨 Reception</option>
         <option value="lav">🧺 Lavanderia</option>
         <option value="bar">🍷 Bar / Ristorante</option>
+        <option value="admin">🔑 Admin</option>
       </select>
 
       <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:6px">Password</label>
@@ -2791,7 +2792,7 @@ function localDateISO(date){
 
 // ══ COSTANTI ══
 const LINEN=['Asciugamani grandi','Asciugamani piccoli','Tappetini bagno','Accappatoi','Federe piccole','Federe grandi','Copripiumini','Lenzuola'];
-const PASSWORDS={rec:'gardesana33',lav:'lavanderia',bar:'barristorante'};
+const PASSWORDS={rec:'gardesana33',lav:'lavanderia',bar:'barristorante',admin:'gardesana33!'};
 const ADMIN_PWD='Gardesana33!';
 const ISP=[
   {t:'Generale',v:[
@@ -2991,7 +2992,14 @@ function doLogin(){
   }
   err.style.display='none';
   document.getElementById('loginPwd').value='';
-  go(r);
+  // Admin globale: accede come reception ma con tutti i privilegi
+  if(r==='admin'){
+    _sopIsAdmin=true;
+    go('rec');
+  } else {
+    _sopIsAdmin=false;
+    go(r);
+  }
 }
 // Auto-login da standard.html
 (function(){
@@ -8160,6 +8168,13 @@ function fidInit(){
   fidArriviOffset = 0;
   fidLoadArrivi();
   fidLoadQueueBadge();
+  // Se già admin globale, sblocca panel automaticamente
+  if(_sopIsAdmin){
+    var lock=document.getElementById('fidAdminLock');
+    var panel=document.getElementById('fidAdminPanel');
+    if(lock) lock.style.display='none';
+    if(panel) panel.classList.remove('hidden');
+  }
 }
 
 // Navigazione arrivi
@@ -9485,34 +9500,35 @@ function renderMagDelta(){
 
 /* ===== STANDARD RECEPTION 2027 ===== */
 async function initStandard(){
-  // Mostra subito le sezioni (con placeholder) — non aspettare Supabase
   var loading=document.getElementById('stdLoading');
   var sections=document.getElementById('stdSections');
-  if(loading) loading.style.display='block';
-  if(sections) sections.style.display='none';
+  try{
+    if(loading) loading.style.display='none';
+    if(sections) sections.style.display='block';
 
-  // Render immediato con dati già in cache (se presenti)
-  renderSopDocs(_sopCurCat);
-  renderSopFiles();
+    // Admin block
+    if(_sopIsAdmin){
+      var ab=document.getElementById('sopAdminBlock'); if(ab) ab.style.display='block';
+      var cats=['reception','cucina','servizio','generali'];
+      cats.forEach(function(c){var b=document.getElementById('stdUploadBtn-'+c);if(b)b.style.display='';});
+    } else {
+      var ab2=document.getElementById('sopAdminBlock'); if(ab2) ab2.style.display='none';
+    }
 
-  // Mostra sezioni subito, nascondi spinner
-  if(loading) loading.style.display='none';
-  if(sections) sections.style.display='block';
+    // Render immediato con dati in cache
+    renderSopDocs(_sopCurCat);
+    renderSopFiles();
 
-  // Admin block
-  if(_sopIsAdmin){
-    var ab=document.getElementById('sopAdminBlock'); if(ab) ab.style.display='block';
-    var cats=['reception','cucina','servizio','generali'];
-    cats.forEach(function(c){var b=document.getElementById('stdUploadBtn-'+c);if(b)b.style.display='';});
-  }
-
-  // Poi carica da Supabase in background e aggiorna
-  if(!_sopScreenDocs||!_sopScreenDocs.length){
+    // Poi carica da Supabase in background
     var docs=await supaGetKey('sopDocs');
     _sopScreenDocs=docs||[];
     renderSopDocs(_sopCurCat);
+    await sopLoadFiles();
+  }catch(e){
+    console.error('initStandard error',e);
+    if(loading) loading.style.display='none';
+    if(sections) sections.style.display='block';
   }
-  await sopLoadFiles();
 }
 
 // ══ STANDARD SCREEN (login page) ══
