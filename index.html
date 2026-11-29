@@ -545,65 +545,67 @@ textarea{resize:vertical;min-height:54px}
 <div class="rec-content" id="recContent">
 
 <!-- HOME DASHBOARD -->
-<div id="tHome" class="tc active"><div class="page">
+<div id="tHome" class="tc active"><div class="page" style="padding-bottom:24px">
 
-  <!-- Greeting -->
-  <div style="padding:4px 0 12px">
-    <div id="homeDateLabel" style="font-size:13px;color:var(--muted)"></div>
-    <div style="font-size:20px;font-weight:600;color:var(--text);margin-top:2px" id="homeGreeting"></div>
+  <!-- Greeting hero -->
+  <div style="margin:-2px 0 16px">
+    <div id="homeDateLabel" style="font-size:12px;color:var(--muted);letter-spacing:.03em;text-transform:uppercase"></div>
+    <div style="font-size:24px;font-weight:700;color:var(--text);margin-top:3px;line-height:1.2" id="homeGreeting"></div>
   </div>
 
-  <!-- Grid cards -->
+  <!-- DIARIO — card hero grande -->
+  <div onclick="rTab('diario',document.querySelector('[onclick*=\'diario\']'))" style="cursor:pointer;background:linear-gradient(135deg,var(--accent) 0%,#1a6b5a 100%);border-radius:16px;padding:18px 20px;margin-bottom:12px;position:relative;overflow:hidden">
+    <div style="position:absolute;top:-20px;right:-20px;font-size:90px;opacity:.08;line-height:1">📓</div>
+    <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:8px">Diario di turno</div>
+    <div id="hDiario" style="font-size:14px;color:#fff;line-height:1.5;min-height:36px">—</div>
+    <div style="margin-top:12px;font-size:11px;color:rgba(255,255,255,.5)">Tocca per aprire →</div>
+  </div>
+
+  <!-- SPECIALI — card accent dorato -->
+  <div onclick="rTab('commspec',document.querySelector('[onclick*=\'commspec\']'))" style="cursor:pointer;background:linear-gradient(135deg,#b8860b 0%,#d4a017 100%);border-radius:16px;padding:16px 20px;margin-bottom:12px;position:relative;overflow:hidden">
+    <div style="position:absolute;top:-16px;right:-16px;font-size:80px;opacity:.1;line-height:1">🎂</div>
+    <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:8px">Speciali oggi e futuri</div>
+    <div id="hSpeciali" style="font-size:13px;color:#fff;line-height:1.5;min-height:28px">—</div>
+  </div>
+
+  <!-- Grid 2 colonne: Cooking + Sauna -->
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
 
-    <!-- Camere -->
-    <div class="card" onclick="rTab('camere',document.querySelector('[onclick*=\'camere\']'))" style="cursor:pointer;padding:14px">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">🛏 Camere</div>
-      <div style="display:flex;justify-content:space-between;align-items:flex-end">
-        <div><span id="hPartenze" style="font-size:22px;font-weight:700;color:var(--red)">0</span><div style="font-size:10px;color:var(--muted)">Partenze</div></div>
-        <div style="text-align:center"><span id="hFermi" style="font-size:22px;font-weight:700;color:var(--blue)">0</span><div style="font-size:10px;color:var(--muted)">Fermi</div></div>
-        <div style="text-align:right"><span id="hArrivi" style="font-size:22px;font-weight:700;color:var(--green)">0</span><div style="font-size:10px;color:var(--muted)">Arrivi</div></div>
-      </div>
+    <div onclick="rTab('cookingclass',document.querySelector('[onclick*=\'cookingclass\']'))" style="cursor:pointer;background:var(--bg);border:1.5px solid var(--bord);border-radius:14px;padding:16px;position:relative;overflow:hidden">
+      <div style="font-size:28px;margin-bottom:8px">👨‍🍳</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Cooking</div>
+      <div id="hCooking" style="font-size:12px;color:var(--text);line-height:1.4">—</div>
     </div>
 
-    <!-- Diario - full width -->
-    <div class="card" onclick="rTab('diario',document.querySelector('[onclick*=\'diario\']'))" style="cursor:pointer;padding:14px;grid-column:1/-1">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">📓 Diario</div>
-      <div id="hDiario" style="font-size:13px;color:var(--text)">—</div>
-    </div>
-
-    <!-- Speciali -->
-    <div class="card" onclick="rTab('commspec',document.querySelector('[onclick*=\'commspec\']'))" style="cursor:pointer;padding:14px;grid-column:1/-1">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">🎂 Speciali oggi e futuri</div>
-      <div id="hSpeciali">—</div>
-    </div>
-
-    <!-- Cooking Class -->
-    <div class="card" onclick="rTab('cookingclass',document.querySelector('[onclick*=\'cookingclass\']'))" style="cursor:pointer;padding:14px">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">👨‍🍳 Cooking oggi</div>
-      <div id="hCooking" style="font-size:13px;color:var(--text)">—</div>
-    </div>
-
-    <!-- Sauna -->
-    <div class="card" onclick="rTab('sauna',document.querySelector('[onclick*=\'sauna\']'))" style="cursor:pointer;padding:14px">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">🧖 Sauna</div>
-      <div id="hSauna" style="font-size:13px;color:var(--text)">—</div>
-    </div>
-
-    <!-- Blocchi email -->
-    <div class="card" onclick="rTab('email',document.querySelector('[onclick*=\'email\']'))" style="cursor:pointer;padding:14px">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">🔒 Blocchi attivi</div>
-      <div><span id="hBlocchi" style="font-size:28px;font-weight:700;color:var(--red)">0</span></div>
+    <div onclick="rTab('sauna',document.querySelector('[onclick*=\'sauna\']'))" style="cursor:pointer;background:var(--bg);border:1.5px solid var(--bord);border-radius:14px;padding:16px;position:relative;overflow:hidden">
+      <div style="font-size:28px;margin-bottom:8px">🧖</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Sauna</div>
+      <div id="hSauna" style="font-size:12px;color:var(--text);line-height:1.4">—</div>
     </div>
 
   </div>
 
-  <!-- Messaggi rapidi recenti -->
-  <div class="card" onclick="rTab('massaggi',document.querySelector('[onclick*=\'massaggi\']'))" style="cursor:pointer;padding:14px">
-    <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">💆 Massaggi futuri</div>
-    <div id="hMassaggi" style="font-size:13px;color:var(--text)">—</div>
+  <!-- Grid 2 colonne: Blocchi + Massaggi -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+
+    <div onclick="rTab('email',document.querySelector('[onclick*=\'email\']'))" style="cursor:pointer;background:var(--bg);border:1.5px solid var(--bord);border-radius:14px;padding:16px">
+      <div style="font-size:28px;margin-bottom:8px">🔒</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Blocchi attivi</div>
+      <div><span id="hBlocchi" style="font-size:32px;font-weight:800;color:var(--red);line-height:1">0</span></div>
+    </div>
+
+    <div onclick="rTab('massaggi',document.querySelector('[onclick*=\'massaggi\']'))" style="cursor:pointer;background:var(--bg);border:1.5px solid var(--bord);border-radius:14px;padding:16px">
+      <div style="font-size:28px;margin-bottom:8px">💆</div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px">Massaggi futuri</div>
+      <div id="hMassaggi" style="font-size:12px;color:var(--text);line-height:1.4">—</div>
+    </div>
+
   </div>
 
+  <!-- Hidden ids per compatibilità con renderHome() -->
+  <span id="hPartenze" style="display:none">0</span>
+  <span id="hFermi" style="display:none">0</span>
+  <span id="hArrivi" style="display:none">0</span>
 
 </div></div>
 
