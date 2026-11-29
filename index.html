@@ -1100,7 +1100,20 @@ textarea{resize:vertical;min-height:54px}
 
   <!-- Recensioni -->
   <div class="card" style="margin-bottom:12px">
-    <div class="sec-hd" style="margin-top:0">Recensioni</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div class="sec-hd" style="margin-top:0;margin-bottom:0">Recensioni</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn" style="font-size:11px" onclick="window.open(_recensioniPageUrl(),'_blank')">👁 Vedi pagina</button>
+        <button class="btn btn-b" style="font-size:11px" onclick="openQrModal('Pagina Recensioni',_recensioniPageUrl())">📱 QR</button>
+      </div>
+    </div>
+    <div style="margin-bottom:10px">
+      <div style="font-size:10px;color:var(--muted);margin-bottom:3px">Link pagina recensioni (condivisibile):</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input id="recensioniLinkInput" type="text" readonly style="flex:1;font-size:10px;padding:3px 7px;border:1px solid var(--bord);border-radius:5px;background:var(--bg2);color:var(--muted)" onclick="this.select()" value="">
+        <button class="btn" style="font-size:10px;padding:3px 8px" onclick="navigator.clipboard.writeText(document.getElementById('recensioniLinkInput').value).then(function(){flash('Link copiato','var(--green)');})">📋</button>
+      </div>
+    </div>
     <div id="qrPresetList" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
 
@@ -1109,7 +1122,7 @@ textarea{resize:vertical;min-height:54px}
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
       <div class="sec-hd" style="margin-top:0;margin-bottom:0">Menu</div>
       <div style="display:flex;gap:6px;align-items:center">
-        <button class="btn" style="font-size:11px" onclick="(function(){var base=location.href.split('#')[0];window.open(base+'#menuSel','_blank');})()">👁 Vedi</button>
+        <button class="btn" style="font-size:11px" onclick="window.open(_menuPageUrl(),'_blank')">👁 Vedi</button>
         <button class="btn btn-b" style="font-size:11px" onclick="openMenuSelectorQr()">📱 QR Pagina Menu</button>
       </div>
     </div>
@@ -9985,9 +9998,11 @@ function renderQr(){
   _renderQrReviews();
   _renderQrMenus();
   renderQrCustomList();
-  /* Popola link pagina menu */
+  /* Popola link pagina menu e recensioni */
   var inp=document.getElementById('menuSelLinkInput');
-  if(inp){ var base=location.href.split('#')[0]; inp.value=base+'#menuSel'; }
+  if(inp){ inp.value=_menuPageUrl(); }
+  var inp2=document.getElementById('recensioniLinkInput');
+  if(inp2){ inp2.value=_recensioniPageUrl(); }
 }
 
 /* ── Recensioni ── */
@@ -10079,11 +10094,17 @@ async function renderMenuSel(){
   }).join('');
 }
 
+function _menuPageUrl(){
+  /* URL della pagina pubblica menu standalone */
+  var base=location.href.split('#')[0].replace(/index\.html$/,'');
+  return base+'menu.html';
+}
+function _recensioniPageUrl(){
+  var base=location.href.split('#')[0].replace(/index\.html$/,'');
+  return base+'recensioni.html';
+}
 function openMenuSelectorQr(){
-  /* URL della pagina interna menuSel — usiamo l'URL corrente con hash */
-  var base=location.href.split('#')[0];
-  var selUrl=base+'#menuSel';
-  openQrModal('Menù Ristorante', selUrl);
+  openQrModal('Menù Ristorante', _menuPageUrl());
 }
 
 /* Override go() per gestire menuSel */
