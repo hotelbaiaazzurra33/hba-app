@@ -1163,21 +1163,6 @@ textarea{resize:vertical;min-height:54px}
   </div>
 </div>
 
-</div><!-- /rec-content -->
-</div><!-- /rec-app-body -->
-
-<!-- Modal nuovo blocco -->
-<div id="mBlockNew" class="modal-bg"><div class="modal">
-  <div class="modal-hd"><h2 style="font-size:15px;font-weight:500">🔒 Nuovo blocco camera</h2><button class="btn" onclick="closeM('mBlockNew')" style="padding:4px 8px">✕</button></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-    <div><label class="lbl">Camera</label><input type="text" id="blockRoom" placeholder="Es: 101"></div>
-    <div><label class="lbl">Scadenza blocco</label><input type="date" id="blockExpiry"></div>
-  </div>
-  <div><label class="lbl">Nome cliente</label><input type="text" id="blockGuest" placeholder="Es: Rossi Mario" style="margin-bottom:8px"></div>
-  <div><label class="lbl">Note</label><input type="text" id="blockNote" placeholder="Es: In attesa di conferma..."></div>
-  <button class="btn btn-g btn-full" style="margin-top:14px" onclick="addBlocco()">+ Aggiungi blocco</button>
-</div></div>
-
 <!-- LOST & FOUND REC -->
 <div id="tLostFound" class="tc hidden" style="padding:0">
 <div class="page">
@@ -1338,6 +1323,21 @@ textarea{resize:vertical;min-height:54px}
   <div id="menuSelList" style="display:flex;flex-direction:column;gap:10px"></div>
 </div>
 </div>
+
+</div><!-- /rec-content -->
+</div><!-- /rec-app-body -->
+
+<!-- Modal nuovo blocco -->
+<div id="mBlockNew" class="modal-bg"><div class="modal">
+  <div class="modal-hd"><h2 style="font-size:15px;font-weight:500">🔒 Nuovo blocco camera</h2><button class="btn" onclick="closeM('mBlockNew')" style="padding:4px 8px">✕</button></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+    <div><label class="lbl">Camera</label><input type="text" id="blockRoom" placeholder="Es: 101"></div>
+    <div><label class="lbl">Scadenza blocco</label><input type="date" id="blockExpiry"></div>
+  </div>
+  <div><label class="lbl">Nome cliente</label><input type="text" id="blockGuest" placeholder="Es: Rossi Mario" style="margin-bottom:8px"></div>
+  <div><label class="lbl">Note</label><input type="text" id="blockNote" placeholder="Es: In attesa di conferma..."></div>
+  <button class="btn btn-g btn-full" style="margin-top:14px" onclick="addBlocco()">+ Aggiungi blocco</button>
+</div></div>
 
 <!-- Modal conferma partenza -->
 <div id="mConfirmPartenza" class="modal-bg"><div class="modal" style="max-width:360px;text-align:center">
