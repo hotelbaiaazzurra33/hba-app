@@ -144,6 +144,14 @@ a { -webkit-tap-highlight-color: rgba(135,121,86,.15); }
   .footer-links { gap: 10px 16px; }
   .footer-link { font-size: 9.5px; letter-spacing: .1em; padding: 6px 0; }
 }
+
+.menu-card.soon { cursor: default; box-shadow: none; background: var(--bg2); }
+.menu-card.soon:hover { border-color: var(--bord); box-shadow: none; }
+.menu-card.soon:hover::before { background: transparent; }
+.menu-card.soon:hover .m-num { color: var(--bord); }
+.menu-card.soon .m-title { color: var(--muted); }
+.m-soon { font-size: 9px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--gold-lt); border-radius: 20px; padding: 5px 10px; white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 400px) { .menu-card.soon .m-emoji { display: none; } .m-soon { font-size: 8.5px; padding: 4px 8px; letter-spacing: .1em; } }
 </style>
 </head>
 <body>
@@ -165,45 +173,45 @@ a { -webkit-tap-highlight-color: rgba(135,121,86,.15); }
 <div class="content">
   <div class="section-eyebrow">Seleziona il menù</div>
 
-  <a href="#" class="menu-card">
+  <div class="menu-card soon" aria-disabled="true" data-file="menu/cena.pdf">
     <div class="m-num">01</div>
     <div class="m-info">
       <div class="m-title">Menù Cena</div>
       <div class="m-sub">Giovedì – Domenica · 19:00 – 21:15</div>
     </div>
     <div class="m-emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
-    <div class="m-arrow">›</div>
-  </a>
+    <div class="m-soon">Presto disponibile</div>
+  </div>
 
-  <a href="#" class="menu-card">
+  <div class="menu-card soon" aria-disabled="true" data-file="menu/pranzo.pdf">
     <div class="m-num">02</div>
     <div class="m-info">
       <div class="m-title">Menù Pranzo</div>
       <div class="m-sub">Lun – Mar · Gio – Dom · 12:00 – 14:30</div>
     </div>
     <div class="m-emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div>
-    <div class="m-arrow">›</div>
-  </a>
+    <div class="m-soon">Presto disponibile</div>
+  </div>
 
-  <a href="#" class="menu-card">
+  <div class="menu-card soon" aria-disabled="true" data-file="menu/bar.pdf">
     <div class="m-num">03</div>
     <div class="m-info">
       <div class="m-title">Menù Bar</div>
       <div class="m-sub">Tutti i giorni · 10:00 – 23:00</div>
     </div>
     <div class="m-emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8z"/></svg></div>
-    <div class="m-arrow">›</div>
-  </a>
+    <div class="m-soon">Presto disponibile</div>
+  </div>
 
-  <a href="#" class="menu-card">
+  <div class="menu-card soon" aria-disabled="true" data-file="menu/vini.pdf">
     <div class="m-num">04</div>
     <div class="m-info">
       <div class="m-title">Lista Vini</div>
       <div class="m-sub">La nostra selezione di vini</div>
     </div>
     <div class="m-emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8"/><path d="M7 10h10"/><path d="M12 15v7"/><path d="M6 2h12l-2 8a4 4 0 0 1-8 0Z"/></svg></div>
-    <div class="m-arrow">›</div>
-  </a>
+    <div class="m-soon">Presto disponibile</div>
+  </div>
 
   <div class="info-row">
     <div class="info-icon">◦</div>
@@ -233,5 +241,24 @@ a { -webkit-tap-highlight-color: rgba(135,121,86,.15); }
     <a href="https://www.instagram.com/ristorantelonda" class="footer-link">@ristorantelonda</a>
   </div>
 </div>
+<script>
+/* Appena il file del menù esiste nel repository (menu/cena.pdf, pranzo.pdf, bar.pdf, vini.pdf)
+   la carta diventa cliccabile e "Presto disponibile" sparisce da solo. */
+(function(){
+  document.querySelectorAll('.menu-card[data-file]').forEach(function(card){
+    var url=card.getAttribute('data-file');
+    fetch(url,{method:'HEAD',cache:'no-cache'}).then(function(r){
+      var ct=r.headers.get('content-type')||'';
+      if(!r.ok||ct.indexOf('text/html')!==-1) return;
+      var a=document.createElement('a');
+      a.className='menu-card'; a.href=url; a.target='_blank'; a.rel='noopener';
+      a.innerHTML=card.innerHTML;
+      var soon=a.querySelector('.m-soon');
+      if(soon){ var arrow=document.createElement('div'); arrow.className='m-arrow'; arrow.textContent='›'; soon.replaceWith(arrow); }
+      card.replaceWith(a);
+    }).catch(function(){});
+  });
+})();
+</script>
 </body>
 </html>
