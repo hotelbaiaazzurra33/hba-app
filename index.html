@@ -8638,6 +8638,8 @@ async function loadSopScreen(){
   document.getElementById('sopScreenList').innerHTML='<p style="font-size:12px;color:var(--muted);text-align:center;padding:20px">Caricamento...</p>';
   var val=await supaGetKey('sopDocs');
   _sopScreenDocs=val||[];
+  var fv=await supaGetKey('sopFiles');
+  _sopFiles=fv||[];
   renderSopScreen();
 }
 async function supaGetKey(key){
@@ -8665,8 +8667,20 @@ function renderSopScreen(){
   if(_sopScreenCat!=='tutti') list=list.filter(function(d){return d.cat===_sopScreenCat;});
   var el=document.getElementById('sopScreenList');
   if(!el) return;
-  if(!list.length){el.innerHTML='<p style="font-size:12px;color:var(--muted);text-align:center;padding:20px">Nessuna procedura'+(_sopScreenCat!=='tutti'?' per '+_sopCatLabel[_sopScreenCat]:'')+(_sopScreenAdmin?'. Aggiungila qui sotto.':'.')+'</p>';return;}
+  var sfiles=(_sopFiles||[]).filter(function(f){return _sopScreenCat==='tutti'||f.cat===_sopScreenCat;});
+  if(!list.length&&!sfiles.length){el.innerHTML='<p style="font-size:12px;color:var(--muted);text-align:center;padding:20px">Nessuna procedura'+(_sopScreenCat!=='tutti'?' per '+_sopCatLabel[_sopScreenCat]:'')+(_sopScreenAdmin?'. Aggiungila qui sotto.':'.')+'</p>';return;}
   var out='';
+  if(sfiles.length){
+    out+='<div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px">📂 Manuali & Documenti</div>';
+    sfiles.forEach(function(f){
+      var ext=(f.name||'').split('.').pop().toLowerCase();
+      out+='<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--bord2);border-radius:var(--r);margin-bottom:8px;background:var(--surf)">'
+        +(ext==='pdf'?'📄':'🌐')+' <span style="flex:1;min-width:0;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escHtml(f.title||f.name)+'</span>'
+        +'<span style="font-size:11px;color:var(--muted);background:var(--g50);border:1px solid var(--bord2);border-radius:10px;padding:1px 8px">'+(_sopCatLabel[f.cat]||f.cat)+'</span>'
+        +'<a href="'+escHtml(f.url)+'" target="_blank" rel="noopener" style="font-size:12px;background:var(--accent);color:#fff;border-radius:6px;padding:5px 12px;text-decoration:none;font-weight:600;white-space:nowrap">Apri</a></div>';
+    });
+    if(list.length) out+='<div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:14px 0 8px">📋 Procedure</div>';
+  }
   list.forEach(function(d,i){
     out+='<details style="border:1px solid var(--bord2);border-radius:var(--r);margin-bottom:8px;overflow:hidden">'
       +'<summary style="padding:12px 16px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;background:var(--surf)">'
