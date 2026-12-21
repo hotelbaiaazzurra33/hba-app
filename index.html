@@ -8638,8 +8638,8 @@ async function loadSopScreen(){
   document.getElementById('sopScreenList').innerHTML='<p style="font-size:12px;color:var(--muted);text-align:center;padding:20px">Caricamento...</p>';
   var val=await supaGetKey('sopDocs');
   _sopScreenDocs=val||[];
-  var fv=await supaGetKey('sopFiles');
-  _sopFiles=fv||[];
+  var okS=await sopRefreshFromStorage();
+  if(!okS){ var fv=await supaGetKey('sopFiles'); _sopFiles=fv||[]; }
   renderSopScreen();
 }
 async function supaGetKey(key){
@@ -8883,8 +8883,34 @@ var _sopFiles=null;
 var _SOP_FILE_CAT_EMOJI={'reception':'🛎','cucina':'👨‍🍳','servizio':'🍽','generali':'🏨'};
 var _SOP_FILE_CAT_LABEL={'reception':'Reception','cucina':'Cucina','servizio':'Servizio','generali':'Generali'};
 
+var _SOP_SB='https://nfyijmfoqcivgplvdnyc.supabase.co';
+// Legge l'elenco file direttamente dallo storage (fonte di verita'), indipendente da hba_state
+async function sopRefreshFromStorage(){
+  var key=(typeof SUPA_KEY!=='undefined'?SUPA_KEY:'');
+  var out=[], ok=true;
+  var cats=['reception','cucina','servizio','generali'];
+  for(var i=0;i<cats.length;i++){
+    try{
+      var r=await fetch(_SOP_SB+'/storage/v1/object/list/sop-files',{method:'POST',
+        headers:{'Authorization':'Bearer '+key,'apikey':key,'Content-Type':'application/json'},
+        body:JSON.stringify({prefix:cats[i],limit:200,offset:0,sortBy:{column:'name',order:'asc'}})});
+      if(!r.ok){ok=false;continue;}
+      var arr=await r.json();
+      (arr||[]).forEach(function(o){
+        if(!o||!o.name||o.id===null) return;
+        var path=cats[i]+'/'+o.name;
+        var clean=o.name.replace(/^\d+_/,'');
+        out.push({id:'st_'+path,path:path,title:clean.replace(/\.[^.]+$/,'').replace(/_/g,' '),name:clean,cat:cats[i],
+          url:_SOP_SB+'/storage/v1/object/public/sop-files/'+path,ts:o.created_at||''});
+      });
+    }catch(e){ok=false;}
+  }
+  if(ok){ _sopFiles=out; return true; }
+  return false;
+}
 async function sopLoadFiles(){
-  if(!_sopFiles){
+  var ok=await sopRefreshFromStorage();
+  if(!ok && !_sopFiles){
     var v=await supaGetKey('sopFiles');
     _sopFiles=v||[];
   }
@@ -8993,10 +9019,7 @@ async function sopUploadFiles(input, cat){
       errors.push(file.name+': '+e.message);
     }
   }
-  if(okCount){
-    var saved=await supaSetKey('sopFiles',_sopFiles);
-    if(!saved) errors.push('file caricato ma elenco non salvato (permessi tabella hba_state)');
-  }
+  if(okCount){ await sopRefreshFromStorage(); }
   input.value='';
   renderSopFiles();
   if(errors.length){
@@ -9009,10 +9032,21 @@ async function sopUploadFiles(input, cat){
 }
 
 async function sopDelFile(id){
-  _sopFiles=(_sopFiles||[]).filter(function(f){return f.id!==id;});
-  await supaSetKey('sopFiles',_sopFiles);
+  var f=(_sopFiles||[]).filter(function(x){return x.id===id;})[0];
+  if(!f) return;
+  if(!confirm('Eliminare questo file?')) return;
+  var key=(typeof SUPA_KEY!=='undefined'?SUPA_KEY:'');
+  if(f.path){
+    try{
+      var r=await fetch(_SOP_SB+'/storage/v1/object/sop-files/'+f.path,{method:'DELETE',headers:{'Authorization':'Bearer '+key,'apikey':key}});
+      var t=await r.text(); var gone=r.ok;
+      if(gone){ try{var j2=JSON.parse(t); if(Array.isArray(j2)&&!j2.length) gone=false;}catch(e){} }
+      if(!gone){ flash('Eliminazione non permessa: serve il permesso di cancellazione su Supabase','var(--red)'); return; }
+    }catch(e){ flash('Errore eliminazione: '+e.message,'var(--red)'); return; }
+  }
+  _sopFiles=(_sopFiles||[]).filter(function(x){return x.id!==id;});
   renderSopFiles();
-  flash('File eliminato','var(--accent)');
+  flash('Eliminato','var(--accent)');
 }
 
 function stdClearSearch(){}
