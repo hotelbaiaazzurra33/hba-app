@@ -8651,8 +8651,10 @@ async function supaGetKey(key){
 }
 async function supaSetKey(key,val){
   try{
-    await fetch(SUPA_URL+'/rest/v1/hba_state',{method:'POST',headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({key:key,val:val})});
-  }catch(e){}
+    var r=await fetch(SUPA_URL+'/rest/v1/hba_state',{method:'POST',headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({key:key,val:val})});
+    if(!r.ok){ console.warn('supaSetKey',key,r.status); return false; }
+    return true;
+  }catch(e){ return false; }
 }
 var _sopCatEmoji={reception:'🛎',cucina:'👨‍🍳',servizio:'🍽',generali:'🏨'};
 var _sopCatLabel={reception:'Reception',cucina:'Cucina',servizio:'Servizio',generali:'Generali'};
@@ -8969,6 +8971,8 @@ async function sopUploadFiles(input, cat){
   var SB_KEY=typeof SUPABASE_KEY!=='undefined'?SUPABASE_KEY:(typeof _sbKey!=='undefined'?_sbKey:SUPA_KEY||'');
   var bucket='sop-files';
   var errors=[];
+  var okCount=0;
+  if(!_sopFiles){ var _fv=await supaGetKey('sopFiles'); _sopFiles=_fv||[]; }
   for(var i=0;i<files.length;i++){
     var file=files[i];
     if(file.size>30*1024*1024){errors.push(file.name+': troppo grande (max 30 MB)');continue;}
@@ -8984,11 +8988,15 @@ async function sopUploadFiles(input, cat){
       var publicUrl=SB_URL+'/storage/v1/object/public/'+bucket+'/'+storagePath;
       if(!_sopFiles) _sopFiles=[];
       _sopFiles.push({id:'sf_'+Date.now()+'_'+i,title:file.name.replace(/\.[^.]+$/,''),name:file.name,cat:cat,url:publicUrl,ts:new Date().toISOString()});
+      okCount++;
     }catch(e){
       errors.push(file.name+': '+e.message);
     }
   }
-  await supaSetKey('sopFiles',_sopFiles);
+  if(okCount){
+    var saved=await supaSetKey('sopFiles',_sopFiles);
+    if(!saved) errors.push('file caricato ma elenco non salvato (permessi tabella hba_state)');
+  }
   input.value='';
   renderSopFiles();
   if(errors.length){
