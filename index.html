@@ -8926,7 +8926,7 @@ async function sopUploadFile(){
   try{
     var resp=await fetch(SB_URL+'/storage/v1/object/'+bucket+'/'+fileName,{
       method:'POST',
-      headers:{'Authorization':'Bearer '+SB_KEY,'Content-Type':file.type||'application/octet-stream','x-upsert':'true'},
+      headers:{'Authorization':'Bearer '+SB_KEY,'Content-Type':file.type||'application/octet-stream','x-upsert':'false'},
       body:file
     });
     if(!resp.ok){var t=await resp.text();throw new Error(t);}
@@ -8963,7 +8963,7 @@ async function sopUploadFiles(input, cat){
     try{
       var resp=await fetch(SB_URL+'/storage/v1/object/'+bucket+'/'+storagePath,{
         method:'POST',
-        headers:{'Authorization':'Bearer '+SB_KEY,'apikey':SB_KEY,'Content-Type':file.type||'application/octet-stream','x-upsert':'true'},
+        headers:{'Authorization':'Bearer '+SB_KEY,'apikey':SB_KEY,'Content-Type':file.type||'application/octet-stream','x-upsert':'false'},
         body:file
       });
       if(!resp.ok){var tt=await resp.text();throw new Error(resp.status+': '+tt.substring(0,80));}
@@ -8979,7 +8979,7 @@ async function sopUploadFiles(input, cat){
   renderSopFiles();
   if(errors.length){
     if(statusEl){statusEl.textContent='⚠️ Errori: '+errors.join(' | ');statusEl.style.display='block';}
-    flash('Alcuni file non caricati','var(--red)');
+    flash('Upload non riuscito: '+errors[0],'var(--red)');
   } else {
     if(statusEl){statusEl.style.display='none';}
     flash('✓ '+files.length+' file caricato'+(files.length>1?'i':''),'var(--green)');
